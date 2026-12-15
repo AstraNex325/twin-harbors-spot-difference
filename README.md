@@ -1,4 +1,9 @@
 # Twin Harbors
+[![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/AstraNex325/twin-harbors-spot-difference/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/AstraNex325/twin-harbors-spot-difference/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+
+Entered in [Best spot the difference game](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400) on make.fun.
 
 A spot-the-difference game set in a dusk harbor market. Two panels show
 nearly identical harbors — striped market awnings, sagging lantern strings,
