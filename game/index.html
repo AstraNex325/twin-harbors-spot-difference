@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Harbors — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #3d348b 0%, #191433 55%, #100c26 100%);
+    color: #f4f1de;
+    min-height: 100vh;
+    padding: 12px 14px 10px;
+  }
+  #app { max-width: 1252px; margin: 0 auto; position: relative; }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 2px 2px 10px; flex-wrap: wrap;
+  }
+  .brand { font-size: 21px; font-weight: 800; letter-spacing: 0.4px; white-space: nowrap; }
+  .brand span { color: #ffd60a; }
+  .pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; padding: 6px 14px;
+    font-size: 14px; font-weight: 600; white-space: nowrap;
+  }
+  #remaining-pill {
+    background: linear-gradient(180deg, #ffb703, #fb8500);
+    color: #2b1600; border: none;
+    display: flex; align-items: baseline; gap: 7px;
+    padding: 4px 16px 6px;
+    box-shadow: 0 4px 18px rgba(251,133,0,0.45);
+  }
+  #hud-remaining { font-size: 30px; font-weight: 900; line-height: 1; }
+  #remaining-pill .cap { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; }
+  #remaining-pill.urgent { animation: pulse 0.8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
+  #timer-wrap { flex: 1 1 180px; min-width: 150px; }
+  #timer-track {
+    height: 14px; border-radius: 999px; overflow: hidden;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  #timer-bar-fill { height: 100%; width: 100%; border-radius: 999px; transition: width 0.2s linear; }
+  #hud-timer { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #hud-timer.urgent { color: #ff5964; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.1); color: #f4f1de;
+    padding: 7px 16px; font-size: 14px; font-weight: 700;
+  }
+  button:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #hint-btn { background: rgba(6,214,160,0.22); border-color: rgba(6,214,160,0.55); }
+  #stage-wrap { position: relative; }
+  #stage {
+    display: block; width: 100%; aspect-ratio: 1252 / 642;
+    cursor: crosshair; touch-action: manipulation;
+  }
+  #toast {
+    position: absolute; left: 50%; top: 44px; transform: translate(-50%, -8px);
+    background: rgba(16,12,38,0.88); border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 20px; border-radius: 999px; font-weight: 800; font-size: 17px;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s;
+    z-index: 5; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.good { color: #7bf1a8; border-color: rgba(123,241,168,0.6); }
+  #toast.bad { color: #ff8fa3; border-color: rgba(255,89,100,0.6); }
+  #overlay {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(13,9,34,0.45); z-index: 6; border-radius: 14px;
+  }
+  #overlay.visible { display: flex; }
+  #overlay-card {
+    width: min(560px, 92%);
+    background: linear-gradient(180deg, rgba(43,45,92,0.97), rgba(25,20,51,0.97));
+    border: 1px solid rgba(255,214,10,0.45);
+    border-radius: 20px; padding: 30px 36px 26px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.4px; color: #ffb703; }
+  #overlay-card h1 { font-size: 44px; font-weight: 900; margin: 6px 0 10px; color: #fff; }
+  .lede { font-size: 16px; line-height: 1.5; color: rgba(244,241,222,0.88); }
+  .rules {
+    text-align: left; margin: 18px auto 4px; max-width: 430px;
+    display: grid; gap: 7px; font-size: 14.5px; color: rgba(244,241,222,0.85);
+  }
+  .rules strong { color: #ffd60a; }
+  .stats { margin: 16px auto 6px; max-width: 380px; display: grid; gap: 8px; }
+  .stat {
+    display: flex; justify-content: space-between;
+    background: rgba(255,255,255,0.07); border-radius: 10px; padding: 9px 16px;
+    font-size: 15px;
+  }
+  .stat strong { color: #ffd60a; font-variant-numeric: tabular-nums; }
+  .fine { font-size: 13px; color: rgba(244,241,222,0.6); margin-top: 12px; line-height: 1.45; }
+  button.primary {
+    margin-top: 20px; font-size: 17px; padding: 13px 30px; border: none;
+    background: linear-gradient(180deg, #ffd60a, #fb8500); color: #2b1600;
+    box-shadow: 0 6px 22px rgba(251,133,0,0.5);
+  }
+  button.primary:hover { background: linear-gradient(180deg, #ffe14d, #ffa31a); }
+  button.ghost { margin: 20px 0 0 10px; padding: 12px 22px; font-size: 15px; }
+  footer {
+    text-align: center; font-size: 13px; color: rgba(244,241,222,0.55);
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">Twin <span>Harbors</span></div>
+    <div class="pill" id="remaining-pill"><span id="hud-remaining">7</span><span class="cap">LEFT TO FIND</span></div>
+    <div class="pill" id="hud-found">0 / 7 found</div>
+    <div id="timer-wrap"><div id="timer-track"><div id="timer-bar-fill"></div></div></div>
+    <div id="hud-timer">2:30</div>
+    <div class="pill" id="hud-level">Set 1 · First Light</div>
+    <div class="pill" id="hud-score">Score 0</div>
+    <button id="hint-btn" type="button">Hint (3) · −3s</button>
+    <button id="restart-btn" type="button">Restart</button>
+  </header>
+  <div id="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="toast"></div>
+    <div id="overlay"><div id="overlay-card"></div></div>
+  </div>
+  <footer>Tap either harbor where the twins disagree · wrong tap −5s · arrows + Tab + Enter play by keyboard</footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
